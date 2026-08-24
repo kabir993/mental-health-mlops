@@ -1,0 +1,36 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# IDE
+.vscode/
+.cursor/
+
+# Jupyter
+*.ipynb
+notebooks/
+
+# Environment variables
+.env
+.env.*
+
+# Data
+data/
+!data/raw/
+!data/raw/*.dvc
+
+# MLflow
+mlflow.db
+mlruns/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Models
+models/

@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.git/
+.gitignore
+.vscode/
+.cursor/
+notebooks/
+tests/
+data/
+*.ipynb
+*.md
+.env
+.env.*
