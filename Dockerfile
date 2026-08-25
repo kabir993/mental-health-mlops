@@ -7,10 +7,9 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app/ app/
 COPY src/ src/
-COPY models/ models/
 
-# Talk to the MLflow server on the Windows host; do not bake mlflow.db/mlruns
-# into this image.
+# Champion model and top_countries come from the host MLflow registry, not
+# from gitignored models/*.pkl. Do not bake mlflow.db or mlruns into the image.
 ENV MLFLOW_TRACKING_URI=http://host.docker.internal:5000
 
 # Run the API as a non-root user.

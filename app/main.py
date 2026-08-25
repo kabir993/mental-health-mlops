@@ -15,7 +15,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.predict import TOP_COUNTRIES_PATH, preprocess_input
+from src.predict import preprocess_input
 
 # Clients talk to the host MLflow server (SQLite stays on the host).
 # Docker overrides this with http://host.docker.internal:5000.
@@ -30,15 +30,10 @@ ml_model = mlflow.pyfunc.load_model(MODEL_URI)
 
 
 def _load_top_countries():
-    """Load country grouping bundled with champion; fall back to local pkl."""
-    try:
-        model_dir = Path(mlflow.artifacts.download_artifacts(MODEL_URI))
-        bundled = model_dir / "extra_files" / "top_countries.pkl"
-        if bundled.is_file():
-            return joblib.load(bundled)
-    except Exception:
-        pass
-    return joblib.load(TOP_COUNTRIES_PATH)
+    """Load country grouping bundled with the champion MLflow model."""
+    model_dir = Path(mlflow.artifacts.download_artifacts(MODEL_URI))
+    bundled = model_dir / "extra_files" / "top_countries.pkl"
+    return joblib.load(bundled)
 
 
 # Country grouping lives outside the sklearn pipeline, same as src/predict.py.
