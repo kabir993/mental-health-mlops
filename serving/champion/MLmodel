@@ -1,0 +1,26 @@
+artifact_path: mlflow-artifacts:/1/models/m-e3bfc620b2294488aced8cf2fcb8d645/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.10
+  sklearn:
+    code: null
+    extra_files:
+    - path: extra_files\top_countries.pkl
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.6.1
+    skops_trusted_types:
+    - sklearn.compose._column_transformer._RemainderColsList
+mlflow_version: 3.15.1
+model_id: m-e3bfc620b2294488aced8cf2fcb8d645
+model_size_bytes: 27985404
+model_uuid: m-e3bfc620b2294488aced8cf2fcb8d645
+prompts: null
+run_id: f8626d29c90d4384b32b16d00907622f
+utc_time_created: '2026-08-25 06:23:16.258154'

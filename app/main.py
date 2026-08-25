@@ -17,22 +17,17 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.predict import preprocess_input
 
-# Clients talk to the host MLflow server (SQLite stays on the host).
-# Docker overrides this with http://host.docker.internal:5000.
-_DEFAULT_TRACKING_URI = "http://127.0.0.1:5000"
-mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", _DEFAULT_TRACKING_URI))
-
-# Serve the model behind the "champion" alias, not a hard-coded version number.
-# Changing the alias later (for example, point champion at Version 2) updates what
-# the API serves without changing this FastAPI code.
-MODEL_URI = "models:/MentalHealthScoreModel@champion"
-ml_model = mlflow.pyfunc.load_model(MODEL_URI)
+# Bundled champion MLflow artifact (copied from the trained registry snapshot).
+# No tracking server is required at runtime.
+MODEL_DIR = Path(
+    os.getenv("MODEL_DIR", str(PROJECT_ROOT / "serving" / "champion"))
+).resolve()
+ml_model = mlflow.pyfunc.load_model(str(MODEL_DIR))
 
 
 def _load_top_countries():
     """Load country grouping bundled with the champion MLflow model."""
-    model_dir = Path(mlflow.artifacts.download_artifacts(MODEL_URI))
-    bundled = model_dir / "extra_files" / "top_countries.pkl"
+    bundled = MODEL_DIR / "extra_files" / "top_countries.pkl"
     return joblib.load(bundled)
 
 
