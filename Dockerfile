@@ -9,6 +9,10 @@ COPY app/ app/
 COPY src/ src/
 COPY models/ models/
 
+# Talk to the MLflow server on the Windows host; do not bake mlflow.db/mlruns
+# into this image.
+ENV MLFLOW_TRACKING_URI=http://host.docker.internal:5000
+
 # Run the API as a non-root user.
 RUN useradd --create-home appuser \
     && chown -R appuser:appuser /code

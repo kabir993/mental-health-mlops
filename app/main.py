@@ -1,5 +1,6 @@
 """FastAPI app for student Mental Health Score predictions."""
 
+import os
 import sys
 from pathlib import Path
 from typing import Literal
@@ -16,8 +17,10 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.predict import TOP_COUNTRIES_PATH, preprocess_input
 
-# Local SQLite tracking store used by training (mlflow.db in the project root).
-mlflow.set_tracking_uri(f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').resolve().as_posix()}")
+# Clients talk to the host MLflow server (SQLite stays on the host).
+# Docker overrides this with http://host.docker.internal:5000.
+_DEFAULT_TRACKING_URI = "http://127.0.0.1:5000"
+mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI", _DEFAULT_TRACKING_URI))
 
 # Serve the model behind the "champion" alias, not a hard-coded version number.
 # Changing the alias later (for example, point champion at Version 2) updates what
@@ -25,8 +28,21 @@ mlflow.set_tracking_uri(f"sqlite:///{(PROJECT_ROOT / 'mlflow.db').resolve().as_p
 MODEL_URI = "models:/MentalHealthScoreModel@champion"
 ml_model = mlflow.pyfunc.load_model(MODEL_URI)
 
+
+def _load_top_countries():
+    """Load country grouping bundled with champion; fall back to local pkl."""
+    try:
+        model_dir = Path(mlflow.artifacts.download_artifacts(MODEL_URI))
+        bundled = model_dir / "extra_files" / "top_countries.pkl"
+        if bundled.is_file():
+            return joblib.load(bundled)
+    except Exception:
+        pass
+    return joblib.load(TOP_COUNTRIES_PATH)
+
+
 # Country grouping lives outside the sklearn pipeline, same as src/predict.py.
-top_countries = joblib.load(TOP_COUNTRIES_PATH)
+top_countries = _load_top_countries()
 
 app = FastAPI(
     title="Mental Health Prediction API",

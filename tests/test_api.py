@@ -1,15 +1,9 @@
 """Tests for the FastAPI Mental Health Prediction API."""
 
-import sys
-from pathlib import Path
-
 from fastapi.testclient import TestClient
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-if str(PROJECT_ROOT) not in sys.path:
-    sys.path.insert(0, str(PROJECT_ROOT))
-
 from app.main import app
+from tests.fakes import FAKE_SCORE
 
 client = TestClient(app)
 
@@ -39,7 +33,9 @@ def test_valid_predict_returns_200():
     response = client.post("/predict", json=VALID_STUDENT)
 
     assert response.status_code == 200
-    assert "Mental_Health_Score" in response.json()
+    body = response.json()
+    assert "Mental_Health_Score" in body
+    assert body["Mental_Health_Score"] == FAKE_SCORE
 
 
 def test_invalid_age_returns_422():

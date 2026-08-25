@@ -27,6 +27,7 @@ data/
 # MLflow
 mlflow.db
 mlruns/
+mlartifacts/
 
 # OS
 .DS_Store

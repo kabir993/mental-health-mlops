@@ -8,3 +8,5 @@ fastapi
 uvicorn
 pytest
 httpx
+mlflow==3.15.1
+skops
